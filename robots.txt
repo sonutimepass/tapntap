@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://taptap.sonu77bodat.workers.dev/sitemap.xml

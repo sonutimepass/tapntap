@@ -63,7 +63,7 @@
 			<label class="full">Username<input id="username" autocomplete="username" required></label>
 			<label class="full">Password<input id="password" type="password" autocomplete="current-password" required></label>
 			<details class="full"><summary class="muted">Server</summary>
-				<label style="margin-top:10px">Backend URL<input id="backendUrl" autocomplete="url" value="https://tapntap-api.sonu77bodat.workers.dev"></label>
+				<label style="margin-top:10px">Backend URL<input id="backendUrl" autocomplete="url" value="https://taptap-api.sonu77bodat.workers.dev"></label>
 			</details>
 			<div class="actions full"><button id="loginButton" type="submit">Sign in</button></div>
 		</form>
@@ -107,7 +107,7 @@
 				<label>Latest version<input id="latestVersion" placeholder="1.0.0"></label>
 				<label class="switch"><span>Show update prompt</span><input id="enabled" type="checkbox"></label>
 				<label class="switch"><span>Force (block old app)</span><input id="force" type="checkbox"></label>
-				<label class="full">Update URL (fallback)<input id="updateUrl" placeholder="https://tapntap.com"></label>
+				<label class="full">Update URL (fallback)<input id="updateUrl" placeholder="https://taptap.sonu77bodat.workers.dev"></label>
 				<label>Android URL<input id="updateUrlAndroid" placeholder="https://play.google.com/store/apps/details?id=com.taptap.mobile"></label>
 				<label>iOS URL<input id="updateUrlIos" placeholder="https://apps.apple.com/app/..."></label>
 				<label class="full">Title<input id="title" maxlength="80" placeholder="Update required"></label>
@@ -130,11 +130,11 @@
 				<div class="full">
 					<h3>App addresses</h3>
 					<p class="hint">Leave empty to use the address built into the app. The app picks up a change at its next config check, then uses it from the following launch.</p>
-					<div class="warn">Keep the old server running until every player has checked in (at least the refresh interval). Only https and these hosts are accepted: <b>*.sonu77bodat.workers.dev</b>, <b>tapntap.dpdns.org</b>, <b>tapntap.com</b>. Another domain needs one app release.</div>
+					<div class="warn">Keep the old server running until every player has checked in (at least the refresh interval). Only https and these hosts are accepted: <b>*.sonu77bodat.workers.dev</b>, <b>taptap.sonu77bodat.workers.dev</b>, <b>taptap.sonu77bodat.workers.dev</b>. Another domain needs one app release.</div>
 				</div>
-				<label class="full">Backend URL<input data-key="api_base_url" placeholder="https://tapntap-api.sonu77bodat.workers.dev"></label>
-				<label>Content folder URL<input data-key="content_base_url" placeholder="https://tapntap.sonu77bodat.workers.dev/content/"></label>
-				<label>Share link<input data-key="share_url" placeholder="https://tapntap.com"></label>
+				<label class="full">Backend URL<input data-key="api_base_url" placeholder="https://taptap-api.sonu77bodat.workers.dev"></label>
+				<label>Content folder URL<input data-key="content_base_url" placeholder="https://taptap.sonu77bodat.workers.dev/content/"></label>
+				<label>Share link<input data-key="share_url" placeholder="https://taptap.sonu77bodat.workers.dev"></label>
 				<label>Privacy policy URL<input data-key="privacy_url" placeholder="https://mywebsite.sonu77bodat.workers.dev/dev/taptap/privacy-policy"></label>
 				<label>Terms URL<input data-key="terms_url" placeholder="https://mywebsite.sonu77bodat.workers.dev/dev/taptap/terms"></label>
 				<label>Delete account URL<input data-key="delete_account_url" placeholder="https://mywebsite.sonu77bodat.workers.dev/dev/taptap/delete-account"></label>
@@ -190,7 +190,7 @@
 
 <script>
 	const $ = (id) => document.getElementById(id);
-	const SESSION_KEY = 'tapntap.admin.session';
+	const SESSION_KEY = 'taptap.admin.session';
 	let session = null; // { url, auth, user } kept only for this browser tab (sessionStorage)
 
 	function setStatus(el, message, kind = '') { el.textContent = message; el.className = `status ${kind}`; }
@@ -229,7 +229,7 @@
 		try {
 			const data = await api('/api/v1/admin/app-update'); // verifies the credentials
 			sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-			try { localStorage.setItem('tapntap.admin.user', user); localStorage.setItem('tapntap.admin.url', url); } catch { /* storage blocked */ }
+			try { localStorage.setItem('taptap.admin.user', user); localStorage.setItem('taptap.admin.url', url); } catch { /* storage blocked */ }
 			$('password').value = '';
 			showApp();
 			fillUpdate(data);
@@ -335,7 +335,7 @@
 		if (u.protocol !== 'https:' || u.username || u.port) return 'must be a plain https URL';
 		const host = u.hostname;
 		const ok = key === 'posthog_host' ? host.endsWith('.posthog.com')
-			: host.endsWith('.sonu77bodat.workers.dev') || host === 'tapntap.dpdns.org' || host === 'tapntap.com';
+			: host.endsWith('.sonu77bodat.workers.dev');
 		return ok ? '' : 'uses a host the app does not trust';
 	}
 	function writeKnownKey(key, value) {
@@ -460,8 +460,8 @@
 	// ---------- boot ----------
 	// Only the server address and username are remembered; the password never is.
 	try {
-		$('username').value = localStorage.getItem('tapntap.admin.user') ?? '';
-		$('backendUrl').value = localStorage.getItem('tapntap.admin.url') || $('backendUrl').value;
+		$('username').value = localStorage.getItem('taptap.admin.user') ?? '';
+		$('backendUrl').value = localStorage.getItem('taptap.admin.url') || $('backendUrl').value;
 	} catch { /* storage blocked */ }
 	$('loginForm').addEventListener('submit', login);
 	$('logoutButton').addEventListener('click', () => logout());

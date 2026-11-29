@@ -1,0 +1,38 @@
+# TapTap
+
+> TapTap is a 10-second 1v1 tap battle game for iPhone and Android. Battle players online, bots or a friend on one phone.
+
+## Features
+- 10-second online 1v1 battles
+- Friend challenges
+- Practice against bots
+- Two players on one phone
+- Arcade and Career levels
+- Global rankings
+
+## Questions
+
+### What is TapTap?
+TapTap is a competitive tap arcade game. Two players tap as fast as they can for 10 seconds and the faster tapper wins.
+
+### How long is a TapTap match?
+A battle lasts 10 seconds.
+
+### Can I play TapTap with a friend?
+Yes. Challenge a friend online, or play two players on one phone.
+
+### Can I play TapTap against bots?
+Yes. Practice mode lets you battle bots.
+
+### Which devices does TapTap run on?
+TapTap runs on iPhone, iPad and Android.
+
+### How do I delete my TapTap account?
+Use the Delete account page on this website.
+
+## Pages
+- [privacy](https://taptap.sonu77bodat.workers.dev/privacy): How TapTap collects, uses and protects your data.
+- [terms](https://taptap.sonu77bodat.workers.dev/terms): Terms and conditions for playing TapTap.
+- [support](https://taptap.sonu77bodat.workers.dev/support): Help and contact for TapTap players.
+- [delete-account](https://taptap.sonu77bodat.workers.dev/delete-account): Delete your TapTap account and data.
+- [children](https://taptap.sonu77bodat.workers.dev/children): How TapTap protects children.
