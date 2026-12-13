@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="robots" content="noindex, nofollow">
-	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https: http://127.0.0.1:* http://localhost:*; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https: http://127.0.0.1:* http://localhost:*; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.r2.cloudflarestorage.com; base-uri 'none'; form-action 'none'">
 	<title>TapTap Admin</title>
 	<style>
 		:root { --ink: #0a0a12; --muted: #5b6070; --line: #e3e5ee; --cloud: #f7f7fb; --blue: #005cee; --red: #ff1238; --green: #137a43;
@@ -48,6 +48,9 @@
 		.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 		.chips button { padding: 6px 12px; font-size: .85rem; }
 		.campaign { border-top: 1px solid var(--line); padding: 12px 0; font-size: .9rem; overflow-wrap: anywhere; }
+		.bug img { max-width: 220px; max-height: 220px; border-radius: 8px; display: block; margin-top: 8px; }
+		.bug p { white-space: pre-wrap; margin: 6px 0; }
+		.bug.done { opacity: .55; }
 		.campaign progress { width: 100%; height: 8px; accent-color: var(--blue); margin-top: 6px; }
 		[hidden] { display: none !important; }
 		@media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
@@ -82,6 +85,7 @@
 			<button role="tab" aria-selected="false" data-tab="updateTab" type="button">Force update</button>
 			<button role="tab" aria-selected="false" data-tab="configTab" type="button">Remote config</button>
 			<button role="tab" aria-selected="false" data-tab="grantTab" type="button">Grants</button>
+			<button role="tab" aria-selected="false" data-tab="bugTab" type="button">Bug reports</button>
 		</div>
 
 		<!-- OVERVIEW -->
@@ -184,6 +188,14 @@
 			</div>
 			<div id="grantStatus" class="status" role="status" aria-live="polite"></div>
 			<div id="grantList" style="margin-top:12px"></div>
+		</section>
+		<!-- BUG REPORTS -->
+		<section id="bugTab" class="panel" role="tabpanel" aria-label="Bug reports" hidden>
+			<h2>Bug reports</h2>
+			<p>Sent from the app (Settings, Shop). Newest first. "Reward" fills the Grants tab with this player. Screenshot links last one hour: refresh to renew.</p>
+			<div class="actions"><button id="bugRefresh" class="secondary" type="button">Refresh</button> <button id="bugClear" class="secondary" type="button">Delete all done</button></div>
+			<div id="bugStatus" class="status" role="status" aria-live="polite"></div>
+			<div id="bugList" style="margin-top:12px"></div>
 		</section>
 	</div>
 </main>
@@ -456,6 +468,76 @@
 		$('grantNote').value = '';
 		setStatus($('grantStatus'), p.id ? 'Preset filled. Check it, preview, then send.' : '');
 	}));
+
+	// ---------- bug reports ----------
+	async function loadBugs() {
+		try {
+			const d = await api('/api/v1/admin/feedback');
+			$('bugList').replaceChildren(...d.reports.map((r) => {
+				const row = document.createElement('div');
+				row.className = `campaign bug${r.resolvedAt ? ' done' : ''}`;
+				const title = document.createElement('strong');
+				title.textContent = `${r.displayName ?? 'Unknown'}${r.username ? ' @' + r.username : ''}${r.resolvedAt ? ' · done' : ''}`;
+				const info = document.createElement('div');
+				info.className = 'muted';
+				info.textContent = `${new Date(r.createdAt).toLocaleString()} · ${r.platform ?? '?'} ${r.appVersion ?? ''} · ${r.playerId ?? ''}`;
+				const msg = document.createElement('p');
+				msg.textContent = r.message;
+				row.append(title, info, msg);
+				if (r.screenshotUrl) {
+					const a = document.createElement('a');
+					a.href = r.screenshotUrl; a.target = '_blank'; a.rel = 'noopener';
+					const img = document.createElement('img');
+					img.src = r.screenshotUrl; img.alt = 'Screenshot';
+					a.append(img); row.append(a);
+				}
+				const acts = document.createElement('div');
+				acts.className = 'actions';
+				const reward = document.createElement('button');
+				reward.className = 'secondary'; reward.type = 'button'; reward.textContent = 'Reward';
+				reward.addEventListener('click', () => {
+					$('grantTarget').value = 'player';
+					$('grantTarget').dispatchEvent(new Event('change'));
+					$('grantPlayer').value = r.username || r.playerId || '';
+					$('grantCampaign').value = `bug-${r.id.slice(0, 8)}`;
+					document.querySelector('[data-tab="grantTab"]').click();
+				});
+				acts.append(reward);
+				if (!r.resolvedAt) {
+					const done = document.createElement('button');
+					done.className = 'secondary'; done.type = 'button'; done.textContent = 'Mark done';
+					done.addEventListener('click', async () => {
+						try { await api(`/api/v1/admin/feedback/${r.id}/resolve`, { method: 'POST' }); loadBugs(); }
+						catch (e) { setStatus($('bugStatus'), e.message, 'error'); }
+					});
+					acts.append(done);
+				}
+				const del = document.createElement('button');
+				del.className = 'secondary'; del.type = 'button'; del.textContent = 'Delete';
+				del.addEventListener('click', async () => {
+					if (!confirm('Delete this report and its screenshot for good?')) return;
+					try { await api(`/api/v1/admin/feedback/${r.id}`, { method: 'DELETE' }); loadBugs(); }
+					catch (e) { setStatus($('bugStatus'), e.message, 'error'); }
+				});
+				acts.append(del);
+				row.append(acts);
+				return row;
+			}));
+			if (!d.reports.length) $('bugList').textContent = 'No bug reports yet.';
+			const open = d.reports.filter((r) => !r.resolvedAt).length;
+			setStatus($('bugStatus'), `${open} open.`);
+		} catch (e) { setStatus($('bugStatus'), e.message, 'error'); }
+	}
+	$('bugRefresh').addEventListener('click', loadBugs);
+	$('bugClear').addEventListener('click', async () => {
+		if (!confirm('Delete every report marked done, with screenshots? This cannot be undone.')) return;
+		try {
+			const d = await api('/api/v1/admin/feedback/delete-resolved', { method: 'POST' });
+			await loadBugs();
+			setStatus($('bugStatus'), `Deleted ${d.deleted} done report(s).`);
+		} catch (e) { setStatus($('bugStatus'), e.message, 'error'); }
+	});
+	document.querySelector('[data-tab="bugTab"]').addEventListener('click', loadBugs);
 
 	// ---------- boot ----------
 	// Only the server address and username are remembered; the password never is.
